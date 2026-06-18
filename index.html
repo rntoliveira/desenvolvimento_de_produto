@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ezhus agro — MET Bayesiano · Strip Test Soja 2024/25</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,400;1,600;1,700&family=Cormorant:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --laranja:   #FF6D00;
+  --verde:     #84BD00;
+  --preto:     #000000;
+  --cinza-esc: #53565A;
+  --cinza-cl:  #A6A8AA;
+  --amarelo:   #FFC72C;
+  --vermelho:  #D72F27;
+  --violeta:   #602F8F;
+  --marrom:    #722131;
+  --bg:        #F7F5F0;
+  --bg-card:   #FFFFFF;
+  --text:      #111111;
+  --text2:     #53565A;
+  --border:    #E0DDD6;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Cormorant', serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ===== GRAFISMO AGRONEGÓCIO (xadrez laranja/marrom/verde) ===== */
+.grafismo-strip {
+  height: 10px;
+  background-image:
+    repeating-linear-gradient(90deg,
+      var(--laranja) 0px, var(--laranja) 18px,
+      var(--marrom)  18px, var(--marrom)  24px,
+      var(--verde)   24px, var(--verde)   36px,
+      var(--laranja) 36px, var(--laranja) 54px,
+      transparent    54px, transparent    60px
+    );
+}
+
+/* ===== HEADER ===== */
+.header {
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  padding: 0 48px;
+}
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 0 16px;
+  border-bottom: 1px solid var(--border);
+}
+.logo-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.logo-icon {
+  width: 38px; height: 38px;
+  position: relative;
+}
+.logo-icon svg { width: 38px; height: 38px; }
+.logo-text {
+  font-family: 'DM Sans', sans-serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--laranja);
+  letter-spacing: -0.5px;
+}
+.logo-sub {
+  font-family: 'DM Sans', sans-serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--verde);
+  font-weight: 600;
+  margin-left: -2px;
+}
+.header-meta {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+}
+.hm-item { text-align: right; }
+.hm-item .hv {
+  font-family: 'DM Sans', sans-serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--laranja);
+}
+.hm-item .hl {
+  font-size: 10px;
+  color: var(--cinza-esc);
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  margin-top: 1px;
+  font-family: 'DM Sans', sans-serif;
+}
+.header-bottom {
+  padding: 14px 0 12px;
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+}
+.header-title {
+  font-family: 'DM Sans', sans-serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--preto);
+}
+.header-desc {
+  font-family: 'Cormorant', serif;
+  font-size: 14px;
+  color: var(--cinza-esc);
+}
+.badge {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: var(--verde);
+  color: #fff;
+  letter-spacing: .4px;
+}
+.badge.ok { background: var(--verde); }
+.badge.warn { background: var(--amarelo); color: var(--preto); }
+
+/* ===== NAV ===== */
+.nav {
+  background: #fff;
+  border-bottom: 2px solid var(--laranja);
+  padding: 0 48px;
+  display: flex;
+  overflow-x: auto;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.tab {
+  padding: 13px 20px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cinza-esc);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  white-space: nowrap;
+  transition: all .2s;
+  user-select: none;
+  letter-spacing: .3px;
+  text-transform: uppercase;
+}
+.tab:hover { color: var(--laranja); }
+.tab.active { color: var(--laranja); border-bottom-color: var(--laranja); }
+
+/* ===== MAIN ===== */
+.main { padding: 32px 48px; max-width: 1600px; margin: 0 auto; }
+.sec { display: none; }
+.sec.active { display: block; }
+
+/* ===== KPI GRID ===== */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+  margin-bottom: 28px;
+}
+.kpi {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 16px;
+  position: relative;
+  overflow: hidden;
+}
+.kpi::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 4px;
+  background: var(--laranja);
+}
+.kpi.verde::before { background: var(--verde); }
+.kpi.amarelo::before { background: var(--amarelo); }
+.kpi.vermelho::before { background: var(--vermelho); }
+.kv {
+  font-family: 'DM Sans', sans-serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 26px;
+  color: var(--laranja);
+  line-height: 1;
+}
+.kpi.verde .kv { color: var(--verde); }
+.kpi.amarelo .kv { color: var(--marrom); }
+.ku { font-size: 12px; color: var(--cinza-esc); margin-left: 3px; }
+.kl {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--cinza-esc);
+  margin-top: 7px;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+.ks {
+  font-family: 'Cormorant', serif;
+  font-size: 12px;
+  color: var(--cinza-cl);
+  margin-top: 3px;
+}
+
+/* ===== LAYOUTS ===== */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 20px; }
+.g4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.fw { margin-bottom: 20px; }
+
+/* ===== CARD ===== */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.card-head {
+  padding: 14px 18px 10px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.card-title {
+  font-family: 'DM Sans', sans-serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--preto);
+}
+.card-desc {
+  font-family: 'Cormorant', serif;
+  font-size: 12px;
+  color: var(--cinza-esc);
+  margin-top: 2px;
+}
+.card-tag {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: rgba(255,109,0,.1);
+  color: var(--laranja);
+  white-space: nowrap;
+  margin-left: 10px;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+.card-tag.verde { background: rgba(132,189,0,.12); color: #5a8500; }
+.card-tag.cinza { background: rgba(83,86,90,.1); color: var(--cinza-esc); }
+.card-body { padding: 16px 18px; }
+
+/* ===== RANKING TABLE ===== */
+.rank-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rank-table thead tr { border-bottom: 2px solid var(--laranja); }
+.rank-table th {
+  padding: 8px 10px;
+  text-align: left;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  color: var(--cinza-esc);
+}
+.rank-table th.r { text-align: right; }
+.rank-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+  font-family: 'Cormorant', serif;
+  font-size: 14px;
+  vertical-align: middle;
+}
+.rank-table tr:last-child td { border-bottom: none; }
+.rank-table td.r { text-align: right; font-family: 'DM Sans', sans-serif; font-size: 12px; }
+.rank-num {
+  font-family: 'DM Sans', sans-serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--cinza-cl);
+  min-width: 24px;
+  display: inline-block;
+}
+.rank-num.top1 { color: var(--laranja); }
+.rank-num.top2 { color: var(--cinza-esc); }
+.rank-num.top3 { color: var(--marrom); }
+.cultivar-name { font-weight: 600; color: var(--preto); }
+.empresa-tag {
+  display: inline-block;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--cinza-esc);
+  margin-left: 6px;
+  vertical-align: middle;
+  border: 1px solid var(--border);
+}
+.prob-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.prob-bar-bg {
+  flex: 1;
+  height: 6px;
+  background: var(--bg);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.prob-bar {
+  height: 100%;
+  background: var(--laranja);
+  border-radius: 3px;
+  transition: width .4s;
+}
+.prob-bar.verde { background: var(--verde); }
+.prob-val {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--laranja);
+  min-width: 38px;
+  text-align: right;
+}
+.prob-val.verde { color: #5a8500; }
+.cv-pill {
+  display: inline-block;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 10px;
+}
+.cv-pill.low  { background: rgba(132,189,0,.15); color: #4a7000; }
+.cv-pill.mid  { background: rgba(255,199,44,.2);  color: #7a5a00; }
+.cv-pill.high { background: rgba(215,47,39,.12);  color: #a02020; }
+.nicho-badge {
+  display: inline-block;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1px solid currentColor;
+}
+.nicho-badge.amplo   { color: var(--verde); border-color: rgba(132,189,0,.4); background: rgba(132,189,0,.08); }
+.nicho-badge.especif { color: var(--vermelho); border-color: rgba(215,47,39,.3); background: rgba(215,47,39,.06); }
+.nicho-badge.parcial { color: var(--marrom); border-color: rgba(114,49,35,.3); background: rgba(114,49,35,.06); }
+
+/* ===== ENV CARDS ===== */
+.env-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+.env-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.env-head {
+  padding: 12px 14px 8px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.env-head::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 3px;
+}
+.e1 .env-head::before { background: var(--vermelho); }
+.e2 .env-head::before { background: var(--verde); }
+.e3 .env-head::before { background: var(--amarelo); }
+.e4 .env-head::before { background: var(--laranja); }
+.env-name {
+  font-family: 'DM Sans', sans-serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 15px;
+}
+.e1 .env-name { color: var(--vermelho); }
+.e2 .env-name { color: var(--verde); }
+.e3 .env-name { color: var(--marrom); }
+.e4 .env-name { color: var(--laranja); }
+.env-date { font-family: 'Cormorant', serif; font-size: 12px; color: var(--cinza-esc); margin-top: 1px; }
+.env-body { padding: 10px 14px; }
+.env-row { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 12px; }
+.env-row .ek { font-family: 'Cormorant', serif; color: var(--cinza-esc); }
+.env-row .ev { font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 11px; color: var(--preto); }
+.precis-badge {
+  display: inline-block;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 10px;
+  margin-top: 4px;
+}
+.precis-badge.alta { background: rgba(132,189,0,.15); color: #4a7000; }
+.precis-badge.mod  { background: rgba(255,199,44,.2);  color: #7a5a00; }
+.precis-badge.baixa{ background: rgba(215,47,39,.12);  color: #a02020; }
+
+/* ===== INFO BOX ===== */
+.ibox {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  font-family: 'Cormorant', serif;
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--text2);
+}
+.ibox strong { color: var(--preto); font-weight: 600; }
+.ibox .highlight {
+  border-left: 3px solid var(--laranja);
+  background: rgba(255,109,0,.04);
+  padding: 10px 14px;
+  border-radius: 0 8px 8px 0;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.ibox .highlight.verde { border-left-color: var(--verde); background: rgba(132,189,0,.04); }
+.ibox ul { margin: 8px 0 8px 18px; }
+.ibox li { margin-bottom: 4px; }
+
+/* ===== DIVERGENCE TABLE ===== */
+.div-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.div-table th {
+  padding: 8px 10px;
+  text-align: left;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  color: var(--cinza-esc);
+  border-bottom: 2px solid var(--border);
+}
+.div-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+  font-family: 'Cormorant', serif;
+  font-size: 13.5px;
+  vertical-align: top;
+}
+.div-table tr:last-child td { border-bottom: none; }
+.shift-up   { font-family:'DM Sans',sans-serif; font-weight:700; color:var(--verde); font-size:11px; }
+.shift-down { font-family:'DM Sans',sans-serif; font-weight:700; color:var(--vermelho); font-size:11px; }
+.epoca-tag  {
+  display:inline-block; font-family:'DM Sans',sans-serif; font-size:9px; font-weight:700;
+  padding:2px 6px; border-radius:8px; background:rgba(255,109,0,.12); color:var(--laranja);
+}
+
+/* ===== r_G TABLE ===== */
+.rg-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rg-table th {
+  padding: 8px 10px; text-align: left;
+  font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .5px; color: var(--cinza-esc);
+  border-bottom: 2px solid var(--laranja);
+}
+.rg-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); font-family:'Cormorant',serif; font-size:14px; }
+.rg-table tr:last-child td { border-bottom: none; }
+.rg-val { font-family:'DM Sans',sans-serif; font-weight:700; font-size:13px; color:var(--vermelho); }
+.rg-class { font-family:'DM Sans',sans-serif; font-size:10px; font-weight:700; padding:2px 7px; border-radius:10px; background:rgba(215,47,39,.1); color:var(--vermelho); }
+
+/* ===== COMPARE TABLE ===== */
+.cmp-table { width:100%; border-collapse:collapse; font-size:13px; }
+.cmp-table th { padding:8px 10px; text-align:left; font-family:'DM Sans',sans-serif; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--cinza-esc); border-bottom:2px solid var(--border); }
+.cmp-table td { padding:10px 10px; border-bottom:1px solid var(--border); font-family:'Cormorant',serif; font-size:13.5px; vertical-align:top; line-height:1.5; }
+.cmp-table tr:last-child td { border-bottom:none; }
+.cmp-table td:first-child { font-family:'DM Sans',sans-serif; font-weight:700; font-size:11px; color:var(--preto); }
+.cmp-table .bad  { color:var(--vermelho); }
+.cmp-table .good { color:var(--verde); }
+
+/* ===== FINGERPRINT CHART ===== */
+.fp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.fp-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fp-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.fp-name {
+  font-family: 'DM Sans', sans-serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--preto);
+}
+.fp-rank {
+  font-family: 'DM Sans', sans-serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--laranja);
+  line-height: 1;
+}
+.fp-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.fp-bars { display: flex; flex-direction: column; gap: 4px; }
+.fp-bar-row { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+.fp-bar-label {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  color: var(--cinza-esc);
+  min-width: 46px;
+}
+.fp-bar-track { flex: 1; height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+.fp-bar-fill { height: 100%; border-radius: 4px; }
+.fp-bar-num {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 700;
+  font-size: 10px;
+  min-width: 36px;
+  text-align: right;
+}
+.fp-desc { font-family: 'Cormorant', serif; font-size: 12.5px; color: var(--cinza-esc); line-height: 1.55; }
+
+/* ===== RECOMENDAÇÃO ===== */
+.rec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.rec-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.rec-num {
+  font-family: 'DM Sans', sans-serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 32px;
+  color: var(--laranja);
+  line-height: 1;
+  min-width: 36px;
+}
+.rec-content h4 {
+  font-family: 'DM Sans', sans-serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--preto);
+  margin-bottom: 4px;
+}
+.rec-content p {
+  font-family: 'Cormorant', serif;
+  font-size: 13.5px;
+  color: var(--cinza-esc);
+  line-height: 1.6;
+}
+
+/* ===== CLIMA TABLE ===== */
+.clima-table { width:100%; border-collapse:collapse; font-size:13px; }
+.clima-table th { padding:8px 10px; text-align:left; font-family:'DM Sans',sans-serif; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--cinza-esc); border-bottom:2px solid var(--laranja); }
+.clima-table td { padding:9px 10px; border-bottom:1px solid var(--border); font-family:'Cormorant',serif; font-size:13.5px; }
+.clima-table tr:last-child td { border-bottom:none; }
+.clima-table .e1c { color: var(--vermelho); font-family:'DM Sans',sans-serif; font-weight:700; font-size:11px; }
+.clima-table .e2c { color: #4a7000; font-family:'DM Sans',sans-serif; font-weight:700; font-size:11px; }
+.clima-table .e3c { color: var(--marrom); font-family:'DM Sans',sans-serif; font-weight:700; font-size:11px; }
+.clima-table .e4c { color: var(--laranja); font-family:'DM Sans',sans-serif; font-weight:700; font-size:11px; }
+.rad-danger { color:var(--vermelho); font-weight:600; }
+.rad-ok     { color:#4a7000; font-weight:600; }
+
+/* ===== FOOTER STRIP ===== */
+.footer-strip {
+  background: var(--preto);
+  color: #fff;
+  padding: 18px 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 48px;
+}
+.footer-strip .tagline {
+  font-family: 'DM Sans', sans-serif;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--laranja);
+  font-weight: 600;
+}
+.footer-strip .info {
+  font-family: 'Cormorant', serif;
+  font-size: 12px;
+  color: var(--cinza-cl);
+}
+
+@media (max-width: 900px) {
+  .main { padding: 20px 16px; }
+  .header { padding: 0 16px; }
+  .nav { padding: 0 12px; }
+  .g2, .g3, .g4, .env-grid, .fp-grid, .rec-grid { grid-template-columns: 1fr; }
+  .header-meta { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="grafismo-strip"></div>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-top">
+    <div class="logo-area">
+      <!-- ezhus logo SVG -->
+      <svg width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="19" cy="10" r="5" fill="#84BD00"/>
+        <circle cx="8"  cy="28" r="4" fill="#84BD00"/>
+        <circle cx="30" cy="28" r="4" fill="#84BD00"/>
+        <circle cx="19" cy="19" r="3.5" fill="#FF6D00" opacity=".85"/>
+        <line x1="19" y1="14.5" x2="19" y2="16" stroke="#84BD00" stroke-width="1.5"/>
+        <line x1="16.5" y1="21" x2="9.5"  y2="25" stroke="#84BD00" stroke-width="1.5"/>
+        <line x1="21.5" y1="21" x2="28.5" y2="25" stroke="#84BD00" stroke-width="1.5"/>
+      </svg>
+      <div>
+        <div class="logo-text">ezhus</div>
+        <div class="logo-sub">agro</div>
+      </div>
+    </div>
+    <div class="header-meta">
+      <div class="hm-item"><div class="hv">42</div><div class="hl">Cultivares</div></div>
+      <div class="hm-item"><div class="hv">4</div><div class="hl">Épocas</div></div>
+      <div class="hm-item"><div class="hv">R̂ = 1,0001</div><div class="hl">Convergência MCMC</div></div>
+      <div class="hm-item"><div class="hv">82,0%</div><div class="hl">Prob. Across #1</div></div>
+    </div>
+  </div>
+  <div class="header-bottom">
+    <span class="header-title">Avaliação e Otimização de Rede Experimental (MET)</span>
+    <span class="header-desc">Análise Bayesiana + Perfil Climático · Lucas do Rio Verde, MT · Safra 2024/25</span>
+    <span class="badge ok">R̂ Convergido</span>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="tab active" onclick="show('resumo',this)">Resumo Executivo</div>
+  <div class="tab" onclick="show('qualidade',this)">Qualidade por Ambiente</div>
+  <div class="tab" onclick="show('ranking',this)">Rankings</div>
+  <div class="tab" onclick="show('divergencias',this)">Médias vs. Bayesiano</div>
+  <div class="tab" onclick="show('clima',this)">Perfil Climático</div>
+  <div class="tab" onclick="show('fingerprint',this)">Fingerprint dos Cultivares</div>
+  <div class="tab" onclick="show('redundancia',this)">Redundância Ambiental</div>
+  <div class="tab" onclick="show('recomendacoes',this)">Recomendações</div>
+</nav>
+
+<main class="main">
+
+<!-- ===== RESUMO EXECUTIVO ===== -->
+<section class="sec active" id="resumo">
+  <div class="kpi-grid">
+    <div class="kpi verde">
+      <div class="kv">82,0%<span class="ku"></span></div>
+      <div class="kl">BMX Guepardo IPRO</div>
+      <div class="ks">Prob. across — líder absoluto</div>
+    </div>
+    <div class="kpi verde">
+      <div class="kv">77,5%</div>
+      <div class="kl">NS 7902 IPRO</div>
+      <div class="ks">CV = 2,3% — mais estável do ensaio</div>
+    </div>
+    <div class="kpi">
+      <div class="kv">R̂ = 1,0001</div>
+      <div class="kl">Convergência MCMC</div>
+      <div class="ks">ESS = 0,797 · Modelo válido</div>
+    </div>
+    <div class="kpi amarelo">
+      <div class="kv">≥ 0,988</div>
+      <div class="kl">r_G entre todos os pares</div>
+      <div class="ks">Alta redundância ambiental</div>
+    </div>
+    <div class="kpi">
+      <div class="kv">44,86</div>
+      <div class="kl">Var. residual Época 1</div>
+      <div class="ks">+54% vs. Época 2 — déficit hídrico</div>
+    </div>
+    <div class="kpi verde">
+      <div class="kv">29,13</div>
+      <div class="kl">Var. residual Época 2</div>
+      <div class="ks">Referência de qualidade do ensaio</div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Destaques do Ensaio</div>
+          <div class="card-desc">42 cultivares · 4 épocas · Rep = 1 · Lucas do Rio Verde, MT</div>
+        </div>
+        <div class="card-tag verde">Modelo Bayesiano MET</div>
+      </div>
+      <div class="card-body">
+        <div class="ibox" style="border:none;padding:0">
+          <p><strong>BMX Guepardo IPRO</strong> lidera em todas as épocas e consolida 82,0% de probabilidade across — liderança independente de condição climática. <strong>NS 7902 IPRO</strong> é o mais estável (CV = 2,3%), candidato a check permanente pela confiabilidade.</p>
+          <div class="highlight verde" style="margin-top:12px">
+            O modelo bayesiano MET — com R̂ = 1,0001 e diagnóstico MCMC sem divergências — demonstra que ensaios strip test com Rep = 1 podem produzir inferência genotípica robusta quando analisados com a ferramenta estatística correta.
+          </div>
+          <p style="margin-top:10px">A principal ineficiência identificada é a <strong>alta redundância ambiental</strong> (r_G ≥ 0,988 em todos os 6 pares). As 4 épocas compartilham a mesma hierarquia genotípica — a rede paga 4 vezes por informação que vale 1.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Top 5 Consolidado (Prob. Across)</div>
+          <div class="card-desc">Probabilidade de estar acima do percentil 80 da rede</div>
+        </div>
+        <div class="card-tag">Across</div>
+      </div>
+      <div class="card-body" style="padding:10px 18px">
+        <table class="rank-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Cultivar</th><th>GM</th>
+              <th class="r">Prob. Across</th><th>CV%</th><th>Nicho</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="rank-num top1">1</span></td>
+              <td><span class="cultivar-name">BMX Guepardo IPRO</span><span class="empresa-tag">Brasmax</span></td>
+              <td>6,7</td>
+              <td class="r">
+                <div class="prob-bar-wrap">
+                  <div class="prob-bar-bg"><div class="prob-bar verde" style="width:82%"></div></div>
+                  <span class="prob-val verde">82,0%</span>
+                </div>
+              </td>
+              <td><span class="cv-pill low">6,9%</span></td>
+              <td><span class="nicho-badge amplo">Amplo</span></td>
+            </tr>
+            <tr>
+              <td><span class="rank-num top2">2</span></td>
+              <td><span class="cultivar-name">NS 7902 IPRO</span><span class="empresa-tag">Nidera</span></td>
+              <td>7,9</td>
+              <td class="r">
+                <div class="prob-bar-wrap">
+                  <div class="prob-bar-bg"><div class="prob-bar verde" style="width:77.5%"></div></div>
+                  <span class="prob-val verde">77,5%</span>
+                </div>
+              </td>
+              <td><span class="cv-pill low">2,3%</span></td>
+              <td><span class="nicho-badge amplo">Amplo</span></td>
+            </tr>
+            <tr>
+              <td><span class="rank-num top3">3</span></td>
+              <td><span class="cultivar-name">C 2795 CE</span><span class="empresa-tag">Cordius</span></td>
+              <td>7,7</td>
+              <td class="r">
+                <div class="prob-bar-wrap">
+                  <div class="prob-bar-bg"><div class="prob-bar" style="width:65.2%"></div></div>
+                  <span class="prob-val">65,2%</span>
+                </div>
+              </td>
+              <td><span class="cv-pill mid">11,0%</span></td>
+              <td><span class="nicho-badge parcial">E2 / E4</span></td>
+            </tr>
+            <tr>
+              <td><span class="rank-num">4</span></td>
+              <td><span class="cultivar-name">C 2810 CE</span><span class="empresa-tag">Cordius</span></td>
+              <td>8,1</td>
+              <td class="r">
+                <div class="prob-bar-wrap">
+                  <div class="prob-bar-bg"><div class="prob-bar" style="width:63.9%"></div></div>
+                  <span class="prob-val">63,9%</span>
+                </div>
+              </td>
+              <td><span class="cv-pill low">5,6%</span></td>
+              <td><span class="nicho-badge parcial">E1–E3</span></td>
+            </tr>
+            <tr>
+              <td><span class="rank-num">5</span></td>
+              <td><span class="cultivar-name">DM 78ix80 i2x</span><span class="empresa-tag">Donmario</span></td>
+              <td>7,8</td>
+              <td class="r">
+                <div class="prob-bar-wrap">
+                  <div class="prob-bar-bg"><div class="prob-bar" style="width:60.7%"></div></div>
+                  <span class="prob-val">60,7%</span>
+                </div>
+              </td>
+              <td><span class="cv-pill high">14,3%</span></td>
+              <td><span class="nicho-badge especif">Excl. E2</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== QUALIDADE POR AMBIENTE ===== -->
+<section class="sec" id="qualidade">
+  <div class="env-grid">
+    <div class="env-card e2">
+      <div class="env-head">
+        <div class="env-name">Época 2</div>
+        <div class="env-date">~20–25 outubro → janeiro</div>
+      </div>
+      <div class="env-body">
+        <div class="env-row"><span class="ek">Variância residual</span><span class="ev">29,13</span></div>
+        <div class="env-row"><span class="ek">UR em V1–V3</span><span class="ev">65–78%</span></div>
+        <div class="env-row"><span class="ek">Dias s/chuva</span><span class="ev">2–5 dias</span></div>
+        <div class="env-row"><span class="ek">Precip. V1–R1</span><span class="ev">~220 mm</span></div>
+        <div class="env-row"><span class="ek">Rad. R5–R7</span><span class="ev">17–21 MJ/m²/d</span></div>
+        <div class="env-row"><span class="ek">Déficit hídrico</span><span class="ev">Baixo</span></div>
+        <span class="precis-badge alta">✓ Precisão Alta — Referência</span>
+      </div>
+    </div>
+    <div class="env-card e4">
+      <div class="env-head">
+        <div class="env-name">Época 4</div>
+        <div class="env-date">~20–25 novembro → fevereiro</div>
+      </div>
+      <div class="env-body">
+        <div class="env-row"><span class="ek">Variância residual</span><span class="ev">31,79</span></div>
+        <div class="env-row"><span class="ek">UR em V1–V3</span><span class="ev">75–88%</span></div>
+        <div class="env-row"><span class="ek">Dias s/chuva</span><span class="ev">2–4 dias</span></div>
+        <div class="env-row"><span class="ek">Precip. V1–R1</span><span class="ev">~250 mm</span></div>
+        <div class="env-row"><span class="ek">Rad. R5–R7</span><span class="ev" style="color:var(--vermelho)">13–17 MJ/m²/d ⚠</span></div>
+        <div class="env-row"><span class="ek">Déficit hídrico</span><span class="ev">Baixo</span></div>
+        <span class="precis-badge alta">✓ Precisão Alta</span>
+      </div>
+    </div>
+    <div class="env-card e3">
+      <div class="env-head">
+        <div class="env-name">Época 3</div>
+        <div class="env-date">~5–10 novembro → fevereiro</div>
+      </div>
+      <div class="env-body">
+        <div class="env-row"><span class="ek">Variância residual</span><span class="ev">37,52</span></div>
+        <div class="env-row"><span class="ek">UR em V1–V3</span><span class="ev">68–82%</span></div>
+        <div class="env-row"><span class="ek">Dias s/chuva</span><span class="ev">4–8 dias</span></div>
+        <div class="env-row"><span class="ek">Precip. V1–R1</span><span class="ev">~190 mm</span></div>
+        <div class="env-row"><span class="ek">Rad. R5–R7</span><span class="ev" style="color:var(--marrom)">14–18 MJ/m²/d</span></div>
+        <div class="env-row"><span class="ek">Déficit hídrico</span><span class="ev">Baixo–mod.</span></div>
+        <span class="precis-badge mod">⚠ Precisão Moderada</span>
+      </div>
+    </div>
+    <div class="env-card e1">
+      <div class="env-head">
+        <div class="env-name">Época 1</div>
+        <div class="env-date">~1–5 outubro → janeiro</div>
+      </div>
+      <div class="env-body">
+        <div class="env-row"><span class="ek">Variância residual</span><span class="ev" style="color:var(--vermelho)">44,86 (+54%)</span></div>
+        <div class="env-row"><span class="ek">UR em V1–V3</span><span class="ev" style="color:var(--vermelho)">35–55% ⚠</span></div>
+        <div class="env-row"><span class="ek">Dias s/chuva</span><span class="ev" style="color:var(--vermelho)">8–14 dias ⚠</span></div>
+        <div class="env-row"><span class="ek">Precip. V1–R1</span><span class="ev">~100 mm</span></div>
+        <div class="env-row"><span class="ek">Rad. R5–R7</span><span class="ev">22–26 MJ/m²/d</span></div>
+        <div class="env-row"><span class="ek">Déficit hídrico</span><span class="ev" style="color:var(--vermelho)">Alto</span></div>
+        <span class="precis-badge baixa">✗ Precisão Baixa</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card fw">
+    <div class="card-head">
+      <div><div class="card-title">Mecanismo da Heterocedasticidade</div><div class="card-desc">Por que cada época tem variância residual diferente — e o que isso significa para a análise</div></div>
+    </div>
+    <div class="card-body">
+      <div class="ibox" style="border:none;padding:0">
+        <p>O modelo pondera cada observação de forma <strong>inversamente proporcional à variância do seu ambiente</strong>. Uma produção medida na Época 2 carrega maior credibilidade sobre o potencial genotípico do cultivar do que a mesma produção medida na Época 1.</p>
+        <div class="highlight" style="margin-top:12px">
+          <strong>Causa central:</strong> o déficit hídrico em V1–V8 da Época 1 (UR 35–55%, 8–14 dias sem chuva) gera variação de stand entre parcelas — noise que não reflete diferença genética. A Época 3 é penalizada pela nebulosidade em R5–R7 (rad. 14–18 MJ/m²/dia). As Épocas 2 e 4 apresentam condições de estabelecimento homogêneas, produzindo menor ruído residual.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== RANKINGS ===== -->
+<section class="sec" id="ranking">
+  <div class="card fw">
+    <div class="card-head">
+      <div><div class="card-title">Probabilidade de Superioridade por Época (p_m) — Top 10</div><div class="card-desc">Frequência relativa de ser o melhor naquela época específica em cada iteração MCMC. Soma = 1,0 por época.</div></div>
+      <div class="card-tag cinza">p_m por época</div>
+    </div>
+    <div class="card-body" style="padding:10px 18px">
+      <table class="rank-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Cultivar</th><th>Empresa</th>
+            <th class="r" style="color:var(--vermelho)">Época 1</th>
+            <th class="r" style="color:#4a7000">Época 2</th>
+            <th class="r" style="color:var(--marrom)">Época 3</th>
+            <th class="r" style="color:var(--laranja)">Época 4</th>
+            <th class="r">Prob. Across</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="rank-num top1">1</span></td>
+            <td><span class="cultivar-name">BMX Guepardo IPRO</span></td><td>Brasmax</td>
+            <td class="r">0,0847</td><td class="r">0,0913</td><td class="r">0,0862</td><td class="r">0,0958</td>
+            <td class="r"><strong style="color:var(--verde)">82,0%</strong></td>
+          </tr>
+          <tr>
+            <td><span class="rank-num top2">2</span></td>
+            <td><span class="cultivar-name">NS 7902 IPRO</span></td><td>Nidera</td>
+            <td class="r">0,0743</td><td class="r">0,0839</td><td class="r">0,0789</td><td class="r">0,0881</td>
+            <td class="r"><strong style="color:var(--verde)">77,5%</strong></td>
+          </tr>
+          <tr>
+            <td><span class="rank-num top3">3</span></td>
+            <td><span class="cultivar-name">C 2795 CE</span></td><td>Cordius</td>
+            <td class="r">0,0563</td><td class="r">0,0675</td><td class="r">0,0636</td><td class="r">0,0661</td>
+            <td class="r">65,2%</td>
+          </tr>
+          <tr>
+            <td><span class="rank-num">4</span></td>
+            <td><span class="cultivar-name">C 2810 CE</span></td><td>Cordius</td>
+            <td class="r">0,0587</td><td class="r">0,0627</td><td class="r">0,0609</td><td class="r">0,0598</td>
+            <td class="r">63,9%</td>
+          </tr>
+          <tr>
+            <td><span class="rank-num">5</span></td>
+            <td><span class="cultivar-name">DM 78ix80 i2x</span></td><td>Donmario</td>
+            <td class="r">0,0541</td><td class="r">0,0597</td><td class="r">0,0568</td><td class="r">0,0582</td>
+            <td class="r">60,7%</td>
+          </tr>
+          <tr>
+            <td><span class="rank-num">6</span></td>
+            <td><span class="cultivar-name">80KA72 CE</span></td><td>Stine</td>
+            <td class="r">0,0482</td><td class="r">0,0498</td><td class="r">0,0482</td><td class="r">0,0492</td>
+            <td class="r">54,8%</td>
+          </tr>
+          <tr>
+            <td><span class="rank-num">7</span></td>
+            <td><span class="cultivar-name">BMX Olimpo IPRO</span></td><td>Donmario</td>
+            <td class="r">0,0446</td><td class="r">0,0461</td><td class="r">0,0448</td><td class="r">0,0470</td>
+            <td class="r">50,4%</td>
+          </tr>
+          <tr>
+            <td><span class="rank-num">8</span></td>
+            <td><span class="cultivar-name">NS 8025 i2x</span></td><td>BASF</td>
+            <td class="r">0,0448</td><td class="r">0,0462</td><td class="r">0,0458</td><td class="r">0,0450</td>
+            <td class="r">49,6%</td>
+          </tr>
+          <tr>
+            <td><span class="rank-num">9</span></td>
+            <td><span class="cultivar-name">DM 80185 IPRO</span></td><td>Donmario</td>
+            <td class="r">0,0458</td><td class="r">0,0487</td><td class="r">0,0440</td><td class="r">0,0447</td>
+            <td class="r">49,4%</td>
+          </tr>
+          <tr>
+            <td><span class="rank-num">10</span></td>
+            <td><span class="cultivar-name">CZ 37B51 IPRO</span></td><td>G.Harvest</td>
+            <td class="r">0,0433</td><td class="r">0,0450</td><td class="r">0,0449</td><td class="r">0,0456</td>
+            <td class="r">48,4%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card fw">
+    <div class="card-head">
+      <div><div class="card-title">p_m vs. Prob. Across — Entendendo a Diferença</div></div>
+    </div>
+    <div class="card-body">
+      <div class="g2" style="margin-bottom:0">
+        <div class="ibox" style="border:none;padding:0">
+          <p><strong>p_m por época</strong> responde: qual a chance deste cultivar ser o <em>único</em> melhor entre 42 nesta época? Com 42 competidores, mesmo o material superior raramente ultrapassa 10% — matematicamente esperado.</p>
+        </div>
+        <div class="ibox" style="border:none;padding:0">
+          <p><strong>Prob. across</strong> responde: qual a chance deste cultivar estar acima do <em>percentil 80</em> da rede em todos os ambientes? Um limiar muito mais atingível — e o critério correto para decisão comercial.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DIVERGÊNCIAS ===== -->
+<section class="sec" id="divergencias">
+  <div class="g2" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-head"><div><div class="card-title">Falso Positivo — Risco das Médias Brutas</div><div class="card-desc">Pico em ambiente ruidoso interpretado como potencial genético real</div></div><div class="card-tag" style="background:rgba(215,47,39,.1);color:var(--vermelho)">⚠ Cuidado</div></div>
+      <div class="card-body">
+        <div class="ibox" style="border:none;padding:0">
+          <p><strong>BRMX Cobre i2x:</strong> 101,6 sc/ha na Época 1 (maior da época), mas 80,3 sc/ha em E3 e 74,1 em E4 (CV = 14,4%). A Época 1 é o ambiente mais ruidoso — o déficit hídrico gera variação de stand entre parcelas. O pico ocorreu numa parcela favorecida pelo estabelecimento, <strong>não é evidência de potencial genético superior</strong>.</p>
+          <div class="highlight" style="margin-top:10px">
+            <strong>CZ 37B51 IPRO em E4:</strong> 89,0 sc/ha, rank 2 pela média bruta. Histórico: 83,5 / 94,1 / 91,2 sc/ha. O modelo detectou resultado atípico positivo e penalizou na distribuição posterior.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><div class="card-title">Falso Negativo — Potencial Real Perdido</div><div class="card-desc">Cultivar penalizado por epoch específica, potencial oculto</div></div><div class="card-tag verde">Corrigido</div></div>
+      <div class="card-body">
+        <div class="ibox" style="border:none;padding:0">
+          <p><strong>DM 78ix80 i2x em E3:</strong> 79,4 sc/ha, rank 36 pela média bruta. O modelo o posiciona em 5° (<strong style="color:var(--verde)">shift = +31</strong>). Causa: radiação de 14–18 MJ/m²/dia em R5–R7 — abaixo do limiar fisiológico crítico de 16 MJ/m²/dia. Não é fraqueza genética, é traço fisiológico identificável.</p>
+          <div class="highlight verde" style="margin-top:10px">
+            <strong>NS 8025 i2x em E4:</strong> 74,7 sc/ha, rank 25 pela média. Bayesiano: rank 8 (<strong style="color:var(--verde)">shift = +17</strong>). Histórico E1–E3: 88,5 / 101,5 / 94,7 sc/ha sustentam o potencial real.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card fw">
+    <div class="card-head"><div><div class="card-title">Tabela de Divergências Críticas por Época</div><div class="card-desc">Cultivares com maior diferença entre rank pela média bruta e rank bayesiano — com causa climática identificada</div></div></div>
+    <div class="card-body" style="padding:10px 18px">
+      <table class="div-table">
+        <thead>
+          <tr><th>Época</th><th>Cultivar</th><th>Prod. (sc/ha)</th><th>Rank Médias</th><th>Rank p_m</th><th>Shift</th><th>Mecanismo Climático</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="epoca-tag">Época 1</span></td>
+            <td><strong>CZ 37B51 IPRO</strong></td><td>83,5</td><td>31</td><td>10</td>
+            <td><span class="shift-up">↑ +21</span></td>
+            <td>Déficit hídrico de E1 penalizou pela média; modelo usa histórico de E2–E4</td>
+          </tr>
+          <tr>
+            <td><span class="epoca-tag">Época 1</span></td>
+            <td><strong>C 2795 CE</strong></td><td>87,3</td><td>24</td><td>4</td>
+            <td><span class="shift-up">↑ +20</span></td>
+            <td>Pico de 105,3 sc/ha em E2 (maior precisão) não capturado pela média de E1</td>
+          </tr>
+          <tr>
+            <td><span class="epoca-tag">Época 1</span></td>
+            <td><strong>NS 8025 i2x</strong></td><td>88,5</td><td>19</td><td>9</td>
+            <td><span class="shift-up">↑ +10</span></td>
+            <td>Stand afetado pelo déficit de E1 — modelo corrige via borrowing de E2–E4</td>
+          </tr>
+          <tr>
+            <td><span class="epoca-tag">Época 2</span></td>
+            <td><strong>DM 78ix80 i2x</strong></td><td>107,0</td><td>1</td><td>5</td>
+            <td><span class="shift-down">↓ −4</span></td>
+            <td>Liderou a média bruta (107 sc/ha) mas instabilidade penalizada no modelo</td>
+          </tr>
+          <tr>
+            <td><span class="epoca-tag">Época 3</span></td>
+            <td><strong>DM 78ix80 i2x</strong></td><td>79,4</td><td>36</td><td>5</td>
+            <td><span class="shift-up">↑ +31</span></td>
+            <td>Radiação baixa em R5–R7 (14–18 MJ); picos em E1/E2 sustentam potencial real</td>
+          </tr>
+          <tr>
+            <td><span class="epoca-tag">Época 4</span></td>
+            <td><strong>NS 8025 i2x</strong></td><td>74,7</td><td>25</td><td>8</td>
+            <td><span class="shift-up">↑ +17</span></td>
+            <td>Histórico E1–E3 (88–101 sc/ha) eleva posição no modelo bayesiano</td>
+          </tr>
+          <tr>
+            <td><span class="epoca-tag">Época 4</span></td>
+            <td><strong>CZ 37B51 IPRO</strong></td><td>89,0</td><td>2</td><td>10</td>
+            <td><span class="shift-down">↓ −8</span></td>
+            <td>Atípico positivo em E4 — modelo detecta inconsistência com histórico</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card fw">
+    <div class="card-head"><div><div class="card-title">Médias Fenotípicas vs. Método Bayesiano — Impacto Comercial</div></div></div>
+    <div class="card-body" style="padding:10px 18px">
+      <table class="cmp-table">
+        <thead><tr><th>Critério</th><th>Médias Fenotípicas</th><th>Método Bayesiano MET</th></tr></thead>
+        <tbody>
+          <tr><td>Decisão baseada em</td><td>Produtividade bruta observada</td><td>Probabilidade de superioridade genotípica</td></tr>
+          <tr><td>Cultivar com pico isolado</td><td class="bad">Falso positivo — não se repete no campo</td><td class="good">Detectado antes de chegar ao produtor</td></tr>
+          <tr><td>Cultivar penalizado por época ruim</td><td class="bad">Falso negativo — potencial real perdido</td><td class="good">Corrigido pelo borrowing entre épocas</td></tr>
+          <tr><td>Argumento de vendas</td><td>Nota pontual (sc/ha numa época)</td><td class="good">P(estar no Top 20% da rede) em %</td></tr>
+          <tr><td>Risco ao produtor</td><td class="bad">Alto para materiais com CV alto</td><td class="good">Quantificado — CV entre épocas visível</td></tr>
+          <tr><td>Custo de reposicionamento</td><td class="bad">2–3 safras de reputação perdida</td><td class="good">Previsto antes da recomendação</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CLIMA ===== -->
+<section class="sec" id="clima">
+  <div class="card fw">
+    <div class="card-head"><div><div class="card-title">Parâmetros Climáticos por Época de Semeadura</div><div class="card-desc">Climatologia histórica de 30 anos · Lucas do Rio Verde, MT (lat −13,06; lon −55,92; alt 398 m) · Fontes: INMET, NASA POWER, meteoblue, ZARC/MAPA</div></div></div>
+    <div class="card-body" style="padding:10px 18px">
+      <table class="clima-table">
+        <thead>
+          <tr>
+            <th>Época</th><th>Semeadura</th><th>UR V1–V3</th><th>Dias s/chuva</th>
+            <th>Precip. V1–R1</th><th>Rad. R5–R7</th><th>T noturna flor.</th><th>Déf. hídrico</th><th>Var. residual</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="e1c">Época 1</span></td>
+            <td>~1–5 out</td>
+            <td class="rad-danger">35–55%</td>
+            <td class="rad-danger">8–14 dias</td>
+            <td>~100 mm</td>
+            <td class="rad-ok">22–26 MJ/m²/d</td>
+            <td>21–23 °C</td>
+            <td class="rad-danger">Alto</td>
+            <td class="rad-danger">44,86</td>
+          </tr>
+          <tr>
+            <td><span class="e2c">Época 2</span></td>
+            <td>~20–25 out</td>
+            <td class="rad-ok">65–78%</td>
+            <td class="rad-ok">2–5 dias</td>
+            <td>~220 mm</td>
+            <td class="rad-ok">17–21 MJ/m²/d</td>
+            <td>22–24 °C</td>
+            <td class="rad-ok">Baixo</td>
+            <td class="rad-ok">29,13 ✓</td>
+          </tr>
+          <tr>
+            <td><span class="e3c">Época 3</span></td>
+            <td>~5–10 nov</td>
+            <td class="rad-ok">68–82%</td>
+            <td>4–8 dias</td>
+            <td>~190 mm</td>
+            <td class="rad-danger">14–18 MJ/m²/d</td>
+            <td>23–25 °C</td>
+            <td>Baixo–mod.</td>
+            <td>37,52</td>
+          </tr>
+          <tr>
+            <td><span class="e4c">Época 4</span></td>
+            <td>~20–25 nov</td>
+            <td class="rad-ok">75–88%</td>
+            <td class="rad-ok">2–4 dias</td>
+            <td>~250 mm</td>
+            <td class="rad-danger">13–17 MJ/m²/d</td>
+            <td>23–25 °C</td>
+            <td class="rad-ok">Baixo</td>
+            <td>31,79</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-head"><div><div class="card-title">Limiar Fisiológico Crítico — Radiação em R5–R6</div></div></div>
+      <div class="card-body">
+        <div class="ibox" style="border:none;padding:0">
+          <p>Estudos fisiológicos em soja estabelecem que radiação abaixo de <strong>16 MJ/m²/dia durante R5–R6</strong> reduz significativamente a eficiência de acúmulo de fotoassimilados. O gradiente decrescente das épocas explica a queda sistemática de cultivares fotorresponsivos:</p>
+          <div style="margin:14px 0;display:flex;flex-direction:column;gap:8px">
+            <div><span style="font-family:'DM Sans',sans-serif;font-size:10px;font-weight:700;color:#4a7000">E1: 22–26</span> <div style="display:inline-block;width:200px;height:8px;background:var(--verde);border-radius:4px;margin-left:8px;vertical-align:middle"></div></div>
+            <div><span style="font-family:'DM Sans',sans-serif;font-size:10px;font-weight:700;color:#4a7000">E2: 17–21</span> <div style="display:inline-block;width:160px;height:8px;background:#aad44d;border-radius:4px;margin-left:8px;vertical-align:middle"></div></div>
+            <div><span style="font-family:'DM Sans',sans-serif;font-size:10px;font-weight:700;color:var(--marrom)">E3: 14–18</span> <div style="display:inline-block;width:120px;height:8px;background:var(--amarelo);border-radius:4px;margin-left:8px;vertical-align:middle"></div><span style="font-family:'DM Sans',sans-serif;font-size:9px;color:var(--vermelho);margin-left:6px">⚠ abaixo do limiar</span></div>
+            <div><span style="font-family:'DM Sans',sans-serif;font-size:10px;font-weight:700;color:var(--vermelho)">E4: 13–17</span> <div style="display:inline-block;width:90px;height:8px;background:var(--vermelho);border-radius:4px;margin-left:8px;vertical-align:middle"></div><span style="font-family:'DM Sans',sans-serif;font-size:9px;color:var(--vermelho);margin-left:6px">⚠ crítico</span></div>
+          </div>
+          <p style="font-size:12px;color:var(--cinza-esc)">MJ/m²/dia em R5–R7 · limiar crítico: 16 MJ/m²/d</p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><div class="card-title">Caso DM 78ix80 i2x — O Mais Revelador</div></div></div>
+      <div class="card-body">
+        <div class="ibox" style="border:none;padding:0">
+          <p><strong>107,0 sc/ha em E2</strong> — maior valor absoluto do ensaio. <strong>79,4 sc/ha em E3</strong> — rank 36 pela média bruta; shift = +31 no bayesiano.</p>
+          <div class="highlight verde">A Época 2 oferece a combinação ótima para um cultivar fotorresponsivo: chuvas estabelecidas + radiação de 17–21 MJ/m²/dia no enchimento. A Época 3 apresenta 14–18 MJ/m²/dia com nebulosidade > 80%. Sem o dado climático, parece instabilidade genética. Com ele, é um traço fisiológico identificável e gerenciável.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FINGERPRINT ===== -->
+<section class="sec" id="fingerprint">
+  <div class="fp-grid">
+
+    <div class="fp-card">
+      <div class="fp-top"><div><div class="fp-name">BMX Guepardo IPRO</div><div style="font-family:'Cormorant',serif;font-size:12px;color:var(--cinza-esc)">Brasmax · GM 6,7</div></div><div class="fp-rank">1°</div></div>
+      <div class="fp-meta"><span class="cv-pill low">CV 6,9%</span><span class="nicho-badge amplo">Todas as épocas</span></div>
+      <div class="fp-bars">
+        <div class="fp-bar-row"><span class="fp-bar-label">E1</span><div class="fp-bar-track"><div class="fp-bar-fill" style="width:85%;background:var(--laranja)"></div></div><span class="fp-bar-num" style="color:var(--laranja)">p=0,0847</span></div>
+        <div class="fp-bar-row"><span class="fp-bar-label">E2</span><div class="fp-bar-track"><div class="fp-bar-fill" style="width:91%;background:var(--verde)"></div></div><span class="fp-bar-num" style="color:var(--verde)">p=0,0913</span></div>
+        <div class="fp-bar-row"><span class="fp-bar-label">E3</span><div class="fp-bar-track"><div class="fp-bar-fill" style="width:86%;background:var(--laranja)"></div></div><span class="fp-bar-num" style="color:var(--laranja)">p=0,0862</span></div>
+        <div class="fp-bar-row"><span class="fp-bar-label">E4</span><div class="fp-bar-track"><div class="fp-bar-fill" style="width:96%;background:var(--verde)"></div></div><span class="fp-bar-num" style="color:var(--verde)">p=0,0958</span></div>
+      </div>
+      <div class="fp-desc">Alta eficiência de uso de água. Liderança independente do perfil hídrico ou de radiação. <strong>Candidato a check permanente.</strong></div>
+    </div>
+
+    <div class="fp-card">
+      <div class="fp-top"><div><div class="fp-name">NS 7902 IPRO</div><div style="font-family:'Cormorant',serif;font-size:12px;color:var(--cinza-esc)">Nidera · GM 7,9</div></div><div class="fp-rank">2°</div></div>
+      <div class="fp-meta"><span class="cv-pill low">CV 2,3%</span><span class="nicho-badge amplo">Todas as épocas</span></div>
+      <div class="fp-bars">
+        <div class="fp-bar-row"><span class="fp-bar-label">E1</span><div class="fp-bar-track"><div class="fp-bar-fill" style="width:74%;background:var(--laranja)"></div></div><span class="fp-bar-num" style="color:var(--laranja)">p=0,0743</span></div>
+        <div class="fp-bar-row"><span class="fp-bar-label">E2</span><div class="fp-bar-track"><div class="fp-bar-fill" style="width:84%;background:var(--verde)"></div></div><span class="fp-bar-num" style="color:var(--verde)">p=0,0839</span></div>
+        <div class="fp-bar-row"><span class="fp-bar-label">E3</span><div class="fp-bar-track"><div class="fp-bar-fill" style="width:79%;background:var(--laranja)"></div></div><span class="fp-bar-num" style="color:var(--laranja)">p=0,0789</span></div>
+        <div class="fp-bar-row"><span class="fp-bar-label">E4</span><div class="fp-bar-track"><div class="fp-bar-fill" style="width:88%;background:var(--verde)"></div></div><span class="fp-bar-num" style="color:var(--verde)">p=0,0881</span></div>
+      </div>
+      <div class="fp-desc">CV 2,3% — produção quase constante em qualquer condição. <strong>Máxima segurança comercial.</strong> Recomendação ampla sem gestão de época.</div>
+    </div>
+
+    <div class="fp-card">
+      <div class="fp-top"><div><div class="fp-name">80KA72 CE</div><div style="font-family:'Cormorant',serif;font-size:12px;color:var(--cinza-esc)">Stine · GM 8,0</div></div><div class="fp-rank">6°</div></div>
+      <div class="fp-meta"><span class="cv-pill low">CV 7,2%</span><span class="nicho-badge amplo">Todas as épocas</span></div>
+      <div class="fp-bars">
+        <div class="fp-bar-row"><span class="fp-bar-label">E1</span><div class="fp-bar-track"><div class="fp-bar-fill" style="width:48%;background:var(--cinza-esc)"></div></div><span class="fp-bar-num" style="color:var(--cinza-esc)">p=0,0482</span></div>
+        <div class="fp-bar-row"><span class="fp-bar-label">E2</span><div class="fp-bar-track"><div class="fp-bar-fill" style="width:50%;background:var(--cinza-esc)"></div></div><span class="fp-bar-num" style="color:var(--cinza-esc)">p=0,0498</span></div>
+        <div class="fp-bar-row"><span class="fp-bar-label">E3</span><div class="fp-bar-track"><div class="fp-bar-fill" style="width:48%;background:var(--cinza-esc)"></div></div><span class="fp-bar-num" style="color:var(--cinza-esc)">p=0,0482</span></div>
+        <div class="fp-bar-row"><span class="fp-bar-label">E4</span><div class="fp-bar-track"><div class="fp-bar-fill" style="width:49%;background:var(--cinza-esc)"></div></div><span class="fp-bar-num" style="color:var(--cinza-esc)">p=0,0492</span></div>
+      </div>
+      <div class="fp-desc">O mais estável do Top 10. p_m quase idêntico nas 4 épocas (0,0482–0,0498). <strong>Recomendação sem gestão de época.</strong></div>
+    </div>
+
+    <div class="fp-card">
+      <div class="fp-top"><div><div class="fp-name">DM 78ix80 i2x</div><div style="font-family:'Cormorant',serif;font-size:12px;color:var(--cinza-esc)">Donmario · GM 7,8</div></div><div class="fp-rank">5°</div></div>
+      <div class="fp-meta"><span class="cv-pill high">CV 14,3%</span><span class="nicho-badge especif">Exclusivo E2</span></div>
+      <div class="fp-bars">
+        <div class="fp-bar-row"><span class="fp-bar-label">E1</span><div class="fp-bar-track"><div class="fp-bar-fill" style="width:65%;background:var(--amarelo)"></div></div><span class="fp-bar-num" style="color:var(--marrom)">moderado</span></div>
+        <div class="fp-bar-row"><span class="fp-bar-label">E2 ★</span><div class="fp-bar-track"><div class="fp-bar-fill" style="width:100%;background:var(--verde)"></div></div><span class="fp-bar-num" style="color:var(--verde)">107 sc/ha</span></div>
+        <div class="fp-bar-row"><span class="fp-bar-label">E3</span><div class="fp-bar-track"><div class="fp-bar-fill" style="width:32%;background:var(--vermelho)"></div></div><span class="fp-bar-num" style="color:var(--vermelho)">79,4 sc/ha</span></div>
+        <div class="fp-bar-row"><span class="fp-bar-label">E4</span><div class="fp-bar-track"><div class="fp-bar-fill" style="width:45%;background:var(--vermelho)"></div></div><span class="fp-bar-num" style="color:var(--vermelho)">baixo</span></div>
+      </div>
+      <div class="fp-desc">Fotorresponsivo: nicho ótimo em E2 (rad. 17–21 MJ). <strong>Risco alto fora da Época 2.</strong> Requer orientação explícita ao produtor.</div>
+    </div>
+
+    <div class="fp-card">
+      <div class="fp-top"><div><div class="fp-name">C 2795 CE</div><div style="font-family:'Cormorant',serif;font-size:12px;color:var(--cinza-esc)">Cordius · GM 7,7</div></div><div class="fp-rank">3°</div></div>
+      <div class="fp-meta"><span class="cv-pill mid">CV 11,0%</span><span class="nicho-badge parcial">E2 e E4</span></div>
+      <div class="fp-bars">
+        <div class="fp-bar-row"><span class="fp-bar-label">E1</span><div class="fp-bar-track"><div class="fp-bar-fill" style="width:55%;background:var(--amarelo)"></div></div><span class="fp-bar-num" style="color:var(--marrom)">87,3 sc/ha</span></div>
+        <div class="fp-bar-row"><span class="fp-bar-label">E2 ★</span><div class="fp-bar-track"><div class="fp-bar-fill" style="width:95%;background:var(--verde)"></div></div><span class="fp-bar-num" style="color:var(--verde)">105,3 sc/ha</span></div>
+        <div class="fp-bar-row"><span class="fp-bar-label">E3</span><div class="fp-bar-track"><div class="fp-bar-fill" style="width:70%;background:var(--laranja)"></div></div><span class="fp-bar-num" style="color:var(--laranja)">moderado</span></div>
+        <div class="fp-bar-row"><span class="fp-bar-label">E4</span><div class="fp-bar-track"><div class="fp-bar-fill" style="width:80%;background:var(--verde)"></div></div><span class="fp-bar-num" style="color:var(--verde)">bom</span></div>
+      </div>
+      <div class="fp-desc">Responsivo à chuva estabelecida + radiação adequada. Pico de 105,3 sc/ha em E2. <strong>Evitar E1 precoce.</strong></div>
+    </div>
+
+    <div class="fp-card">
+      <div class="fp-top"><div><div class="fp-name">DM 80185 IPRO</div><div style="font-family:'Cormorant',serif;font-size:12px;color:var(--cinza-esc)">Donmario · GM 8,0</div></div><div class="fp-rank">9°</div></div>
+      <div class="fp-meta"><span class="cv-pill high">CV 15,0%</span><span class="nicho-badge especif">Exclusivo E2</span></div>
+      <div class="fp-bars">
+        <div class="fp-bar-row"><span class="fp-bar-label">E1</span><div class="fp-bar-track"><div class="fp-bar-fill" style="width:60%;background:var(--amarelo)"></div></div><span class="fp-bar-num" style="color:var(--marrom)">moderado</span></div>
+        <div class="fp-bar-row"><span class="fp-bar-label">E2 ★</span><div class="fp-bar-track"><div class="fp-bar-fill" style="width:88%;background:var(--verde)"></div></div><span class="fp-bar-num" style="color:var(--verde)">melhor</span></div>
+        <div class="fp-bar-row"><span class="fp-bar-label">E3</span><div class="fp-bar-track"><div class="fp-bar-fill" style="width:40%;background:var(--vermelho)"></div></div><span class="fp-bar-num" style="color:var(--vermelho)">queda</span></div>
+        <div class="fp-bar-row"><span class="fp-bar-label">E4</span><div class="fp-bar-track"><div class="fp-bar-fill" style="width:20%;background:var(--vermelho)"></div></div><span class="fp-bar-num" style="color:var(--vermelho)">72,5 sc/ha ✗</span></div>
+      </div>
+      <div class="fp-desc">CV 15% — nicho estreito. Colapso em E4 (72,5 sc/ha) por radiação baixa e T noturna alta em R5–R6. <strong>Apenas para E2.</strong></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== REDUNDÂNCIA ===== -->
+<section class="sec" id="redundancia">
+  <div class="g2">
+    <div class="card">
+      <div class="card-head"><div><div class="card-title">Correlação Genotípica entre Ambientes (r_G)</div><div class="card-desc">Estimada a partir da distribuição posterior dos efeitos ambientais</div></div><div class="card-tag" style="background:rgba(215,47,39,.1);color:var(--vermelho)">Alta redundância</div></div>
+      <div class="card-body" style="padding:10px 18px">
+        <table class="rg-table">
+          <thead><tr><th>Amb. A</th><th>Amb. B</th><th>r_G</th><th>Classificação</th></tr></thead>
+          <tbody>
+            <tr><td>Env1</td><td>Env2</td><td class="rg-val">0,9897</td><td><span class="rg-class">Alta redundância</span></td></tr>
+            <tr><td>Env1</td><td>Env3</td><td class="rg-val">0,9885</td><td><span class="rg-class">Alta redundância</span></td></tr>
+            <tr><td>Env1</td><td>Env4</td><td class="rg-val">0,9891</td><td><span class="rg-class">Alta redundância</span></td></tr>
+            <tr><td>Env2</td><td>Env3</td><td class="rg-val">0,9906</td><td><span class="rg-class">Alta redundância</span></td></tr>
+            <tr><td><strong>Env2</strong></td><td><strong>Env4</strong></td><td class="rg-val"><strong>0,9911</strong></td><td><span class="rg-class">Par mais correlacionado</span></td></tr>
+            <tr><td>Env3</td><td>Env4</td><td class="rg-val">0,9900</td><td><span class="rg-class">Alta redundância</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><div class="card-title">O que seria necessário para r_G &lt; 0,70</div><div class="card-desc">Condições que criariam pressão seletiva diferencial real</div></div></div>
+      <div class="card-body">
+        <div class="ibox" style="border:none;padding:0">
+          <ul>
+            <li><strong>Altitude > 800 m</strong> — T noturna 4–6 °C mais baixa no florescimento (abaixo de 20 °C), modificando o pegamento de vagens e podendo inverter rankings entre GM</li>
+            <li style="margin-top:8px"><strong>Veranico documentado em R1</strong> — déficit concentrado no florescimento penaliza cultivares de sistema radicular raso — pressão que Lucas do Rio Verde não exerceu em 2024/25</li>
+            <li style="margin-top:8px"><strong>Radiação > 20 MJ/m²/dia em jan–fev</strong> — inverte o gradiente atual, revelando potencial real de cultivares fotorresponsivos em condições plenas</li>
+          </ul>
+          <div class="highlight" style="margin-top:12px">
+            Todos os 6 pares de ambientes têm r_G ≥ 0,988 — bem acima do limiar crítico de 0,90. A rede paga 4 vezes para obter informação que vale 1.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== RECOMENDAÇÕES ===== -->
+<section class="sec" id="recomendacoes">
+  <div class="rec-grid">
+    <div class="rec-card"><div class="rec-num">1</div><div class="rec-content"><h4>Adotar Prob. Across como critério primário</h4><p>A seleção final de materiais deve ser baseada em prob across, não no desempenho em uma época individual. Elimina falsos positivos antes da recomendação ao produtor.</p></div></div>
+    <div class="rec-card"><div class="rec-num">2</div><div class="rec-content"><h4>Fingerprint climático na segmentação comercial</h4><p>Materiais de nicho amplo (BMX Guepardo IPRO, NS 7902 IPRO, 80KA72 CE) para recomendação sem restrição de época. Nicho estreito (DM 78ix80 i2x, DM 80185 IPRO) somente com orientação explícita.</p></div></div>
+    <div class="rec-card"><div class="rec-num">3</div><div class="rec-content"><h4>Redução de 4 para 2 ambientes</h4><p>Manter Época 2 (var = 29,13) e Época 4 (var = 31,79). A Época 1 tem maior ruído climático estrutural; sua exclusão reduz falsos positivos sem perda de informação genotípica.</p></div></div>
+    <div class="rec-card"><div class="rec-num">4</div><div class="rec-content"><h4>Introdução de 2 repetições</h4><p>Custo total equivalente (42 × 2 locais × 2 rep = 168 parcelas). Repetições físicas permitem estimativa local do erro experimental — solução para o gargalo metodológico atual.</p></div></div>
+    <div class="rec-card"><div class="rec-num">5</div><div class="rec-content"><h4>Diversificação geográfica por contraste climático</h4><p>Priorizar locais com altitude > 800 m, histórico de veranico em R1 ou radiação > 20 MJ/m²/dia em jan–fev. O critério não é distância geográfica — é contraste nas pressões seletivas relevantes.</p></div></div>
+    <div class="rec-card"><div class="rec-num">6</div><div class="rec-content"><h4>Coleta sistemática de dados climáticos</h4><p>Instalar datalogger de temperatura e pluviômetro em cada local. Dados de estação meteorológica próxima podem ter erro de 15–20 km — insuficiente para diagnóstico fino.</p></div></div>
+    <div class="rec-card"><div class="rec-num">7</div><div class="rec-content"><h4>Cultivares âncora (checks) permanentes</h4><p>BMX Guepardo IPRO e NS 7902 IPRO em todos os ensaios futuros, por demonstrarem liderança estável independente de condição climática. Permitem calibração entre redes e safras.</p></div></div>
+    <div class="rec-card" style="border-color:var(--laranja);background:rgba(255,109,0,.03)"><div class="rec-num" style="color:var(--verde)">✓</div><div class="rec-content"><h4>Conclusão estratégica</h4><p>BMX Guepardo IPRO (82%) e NS 7902 IPRO (77,5%) — recomendação ampla. 80KA72 CE — estabilidade máxima. DM 78ix80 i2x — apenas Época 2. A rede atual precisa de diversificação geográfica real para capturar GxA genuína.</p></div></div>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<div class="grafismo-strip" style="margin-top:40px"></div>
+<footer class="footer-strip">
+  <div class="tagline">clareza do presente. controle do futuro.</div>
+  <div class="info">ezhus agro · Relatório MET Bayesiano · Lucas do Rio Verde, MT · Safra 2024/25 · R̂ = 1,0001 · ESS = 0,797</div>
+</footer>
+
+<script>
+function show(id, el) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>
